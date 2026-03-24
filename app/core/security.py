@@ -2,7 +2,6 @@ from passlib.context import CryptContext
 from jose import jwt 
 from datetime import datetime , timedelta, timezone
 
-
 from app.core.config import settings
 
 
@@ -55,4 +54,4 @@ def create_verification_token(email: str):
 def decode_token(token):
     user = jwt.decode(token, settings.SECRET_KEY_ACCESS_TOKEN, settings.TOKEN_ENCODE_ALGORITHM)
     # print(user)
-    return {"username":user['username'], "Role":user['role']}
+    return {"username":user['username'], "Role":user['role'], "user_id": user["user_id"]}
