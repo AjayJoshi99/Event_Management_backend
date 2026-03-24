@@ -1,0 +1,14 @@
+from fastapi import HTTPException
+
+from app.repositories.admin_repo import AdminRepository
+
+class AdminServices:
+    def __init__(self, db):
+        self.db = db
+        self.repo = AdminRepository(db)
+
+    async def add_event_service(self, event_data, user_id):
+        if await self.repo.check_event_exists(event_data):
+            raise HTTPException(status_code=403, detail="Event with same and location avaiable")
+        
+        return await self.repo.add_event_repo(event_data, user_id)
