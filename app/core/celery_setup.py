@@ -2,8 +2,13 @@ from celery import Celery
 
 from app.core.config import settings
 
+
 celery_app = Celery(
     "celery app",
     broker=settings.CELERY_BROKER,
     backend=settings.CELERY_BACKEND,
+    include=["app.utils.sendmail"] 
 )
+
+celery_app.autodiscover_tasks(['app.utils'])
+
