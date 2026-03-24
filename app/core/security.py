@@ -50,3 +50,9 @@ def create_verification_token(email: str):
     verification_token = jwt.encode(payload, settings.SECRETE_KEY_VERIFICATION_TOKEN, settings.TOKEN_ENCODE_ALGORITHM)
 
     return verification_token
+
+
+def decode_token(token):
+    user = jwt.decode(token, settings.SECRET_KEY_ACCESS_TOKEN, settings.TOKEN_ENCODE_ALGORITHM)
+    # print(user)
+    return {"username":user['username'], "Role":user['role']}
