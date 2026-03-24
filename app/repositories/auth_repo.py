@@ -1,6 +1,9 @@
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from fastapi import HTTPException, Response
 
-from app.core.security import get_hashed_password
+from app.core.security import (get_hashed_password, verify_password,
+                               create_access_token, create_refresh_token
+                               )
 
 
 class AuthRepository:
@@ -39,6 +42,7 @@ class AuthRepository:
                 "username": user_data.user_name,
                 "email": user_data.email,
                 "password": hashed_pass,
+                "role" : "User",
                 "verified": 0,
                 "created_at": user_data.created_at,
             }
@@ -55,3 +59,40 @@ class AuthRepository:
         )
 
         return {"message" : "Email verified successfully"}
+
+    async def login_repo(self, response : Response, user_data, ):
+
+        collection = self.db["user_details"]
+
+        user = await collection.find_one(
+            {
+                "username" : user_data.username
+            }
+        )
+
+        match_pass = verify_password(user_data.password, user['password'])
+
+        if not match_pass:
+            raise HTTPException(status_code=401, detail="Invalid username or password")
+        
+        if user["verified"] == 0:
+            raise HTTPException(status_code=401, detail="Email is not verified")
+        
+        access_token = create_access_token({"username":user_data.username, "role":user["role"]})
+        refresh_token = create_refresh_token({"username":user_data.username, "role":user["role"]})
+
+        response.set_cookie(
+            key="refresh_token",
+            value=refresh_token,
+            httponly=True,
+            secure=True,
+            samesite="lax",
+            path="/auth/refresh", 
+            max_age=604800 
+        )
+
+        return {
+            "access_token" : access_token,
+            "refresh_token" : refresh_token,
+            "token_type": "bearer"
+        }

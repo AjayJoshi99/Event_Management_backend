@@ -33,3 +33,8 @@ class AuthService:
             raise HTTPException(status_code=401, detail="Token is expired")
         
         return await self.repo.verify_user_repo(cache)
+
+    async def login_service(self, response, user_data):
+        
+        return await self.repo.login_repo(response, user_data )
+    
