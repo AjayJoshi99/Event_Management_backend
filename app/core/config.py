@@ -18,6 +18,13 @@ class Settings(BaseSettings):
     MAIL_TLS : bool = False
     MAIL_SSL : bool = True
     USE_CREDENTIALS : bool = True
+    SECRET_KEY_ACCESS_TOKEN : str 
+    SECRET_KEY_REFRESH_TOKEN : str 
+    HASHING_ALGO : str
+    TOKEN_ENCODE_ALGORITHM : str
+    ACCESS_TOKEN_EXPIRE_MINUTES : int 
+    REFRESH_TOKEN_EXPIRE_MINUTES : int
+    SECRETE_KEY_VERIFICATION_TOKEN : str
 
 
 settings = Settings()
