@@ -10,7 +10,7 @@ class AuthRepository:
     def __init__(self, db: AsyncIOMotorDatabase):
         self.db = db
 
-    async def check_user(self, user_data):
+    async def check_user(self, user_data : dict) -> bool:
         collection = self.db["user_details"]
 
         user = await collection.find_one(
@@ -31,7 +31,7 @@ class AuthRepository:
 
         return user != None
 
-    async def register_user_repo(self, user_data):
+    async def register_user_repo(self, user_data : dict) -> dict:
 
         collection = self.db["user_details"]
 
@@ -50,7 +50,7 @@ class AuthRepository:
 
         return {"message": f"User registered with id {user_id}"}
         
-    async def verify_user_repo(self, email : str):
+    async def verify_user_repo(self, email : str) -> dict:
         collection = self.db["user_details"]
 
         await collection.update_one(
@@ -60,7 +60,7 @@ class AuthRepository:
 
         return {"message" : "Email verified successfully"}
 
-    async def login_repo(self, response : Response, user_data, ):
+    async def login_repo(self, response : Response, user_data) -> dict:
 
         collection = self.db["user_details"]
 

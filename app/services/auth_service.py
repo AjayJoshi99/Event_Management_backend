@@ -1,4 +1,5 @@
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from fastapi import Response
 from fastapi import HTTPException
 
 from app.repositories.auth_repo import AuthRepository
@@ -12,7 +13,7 @@ class AuthService:
         self.db = db 
         self.repo = AuthRepository(db)
 
-    async def register_user(self, user_data):
+    async def register_user(self, user_data : dict):
         """
         Docstring for register_user
         
@@ -35,7 +36,7 @@ class AuthService:
         
         return await self.repo.verify_user_repo(cache)
 
-    async def login_service(self, response, user_data):
+    async def login_service(self, response : Response, user_data : dict):
         
         return await self.repo.login_repo(response, user_data )
     

@@ -18,3 +18,6 @@ class AddEventRequest(BaseModel):
         if value < datetime.now(timezone.utc):
             raise ValueError('The event date must be in the future')
         return value
+
+class EventId(BaseModel):
+    event_id = str

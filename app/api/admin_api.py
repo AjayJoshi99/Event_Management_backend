@@ -5,10 +5,12 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from app.dependencies.dependencies import get_current_user
 from app.services.admin_services import AdminServices
 from app.dependencies.connection import get_db
-from app.schemas.event_schemas import AddEventRequest
+from app.schemas.event_schemas import AddEventRequest, EventId
 from app.dependencies.permissions import PermissionChecker
 
+
 admin_route = APIRouter(dependencies=[Depends(PermissionChecker(["Admin"]))])
+
 
 @admin_route.get("/")
 async def get_all_tasks(user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
@@ -21,17 +23,16 @@ async def add_event_route(event_data : AddEventRequest, user : Annotated[dict, D
 
 
 @admin_route.get("/{event_id}")
-async def get_event_by_id(event_id : str, user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
+async def get_event_by_id(event_id : EventId, user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
     return await AdminServices(db).get_event_by_id_service(event_id, user['user_id'])
 
 
 @admin_route.put("/{event_id}")
-async def update_event_by_id(event_details : AddEventRequest , event_id : str, user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
+async def update_event_by_id(event_details : AddEventRequest , event_id : EventId, user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
     return await AdminServices(db).update_event_by_id_service(event_details, event_id, user['user_id'])
 
 
 @admin_route.delete("/{event_id}")
-async def delete_event_by_id(event_id : str, user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
+async def delete_event_by_id(event_id : EventId, user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
     return await AdminServices(db).delete_event_by_id(event_id, user['user_id'])
-
 
