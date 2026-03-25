@@ -20,4 +20,4 @@ class AddEventRequest(BaseModel):
         return value
 
 class EventId(BaseModel):
-    event_id = str
+    event_id : str

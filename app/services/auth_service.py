@@ -4,7 +4,7 @@ from fastapi import HTTPException
 
 from app.repositories.auth_repo import AuthRepository
 from app.utils.sendmail import send_mail
-from app.core.redis_setup import redis_server
+from app.core.security import decode_refresh_token, create_access_token, create_refresh_token
 from app.utils.redis_helper import check_email_token
 
 
@@ -40,3 +40,23 @@ class AuthService:
         
         return await self.repo.login_repo(response, user_data )
     
+    def refresh_token_service(self, token : str, response : Response) -> dict:
+        payload = decode_refresh_token(token)
+        access_token = create_access_token(payload)
+        refresh_token = create_refresh_token(payload)
+
+        response.set_cookie(
+            key="refresh_token",
+            value=refresh_token,
+            httponly=True,
+            secure=False,
+            samesite="lax",
+            max_age=604800 ,
+            path="/"
+        )
+
+        return {
+            "access_token" : access_token,
+            "refresh_token" : refresh_token,
+            "token_type": "bearer"
+        }

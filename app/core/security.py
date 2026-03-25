@@ -54,4 +54,9 @@ def create_verification_token(email: str) -> str:
 def decode_token(token : str) -> dict :
     user = jwt.decode(token, settings.SECRET_KEY_ACCESS_TOKEN, settings.TOKEN_ENCODE_ALGORITHM)
     # print(user)
-    return {"username":user['username'], "Role":user['role'], "user_id": user["user_id"]}
+    return {"username":user['username'], "role":user['role'], "user_id": user["user_id"]}
+
+def decode_refresh_token(token : str) -> dict :
+    user = jwt.decode(token, settings.SECRET_KEY_REFRESH_TOKEN, settings.TOKEN_ENCODE_ALGORITHM)
+    # print(user)
+    return {"username":user['username'], "role":user['role'], "user_id": user["user_id"]}

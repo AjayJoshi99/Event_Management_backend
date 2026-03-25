@@ -9,7 +9,7 @@ class PermissionChecker:
 
     def __call__(self, user: Annotated[dict , Depends(get_current_user)]):
         # print("inside permission class ", user)
-        if user['Role'] not in self.allowed_roles:
+        if user['role'] not in self.allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You do not have the required permissions"
