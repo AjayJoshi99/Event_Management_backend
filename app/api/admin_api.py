@@ -13,7 +13,7 @@ admin_route = APIRouter(dependencies=[Depends(PermissionChecker(["Admin"]))])
 
 
 @admin_route.get("/")
-async def get_all_tasks(user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
+async def get_all_events(user : Annotated[dict, Depends(get_current_user)], db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
     return await AdminServices(db).get_all_event_service(user['user_id'])
 
 

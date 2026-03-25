@@ -28,7 +28,7 @@ async def login_route(user_data : Annotated[OAuth2PasswordRequestForm, Depends()
     
 
 @auth_router.get("/refresh", responses={403: {"description": "Login required"}})
-async def reresh_token_route(request: Request, db: Annotated[AsyncIOMotorDatabase , Depends(get_db)], response : Response):
+async def refresh_token_route(request: Request, db: Annotated[AsyncIOMotorDatabase , Depends(get_db)], response : Response):
     refresh_token = request.cookies.get("refresh_token")
     if refresh_token == None :
         raise HTTPException(status_code=403 ,detail="Login required")
