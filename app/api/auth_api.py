@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 
 
-from app.schemas.auth_schemas import RegisterRequest
+from app.schemas.auth_schemas import RegisterRequest, Token
 from app.services.auth_service import AuthService
 from app.dependencies.dependencies import get_current_user
 from app.dependencies.permissions import PermissionChecker
@@ -18,7 +18,7 @@ async def register_route(user_data: RegisterRequest,  db: Annotated[AsyncIOMotor
 
 
 @auth_router.get("/verify-email/{token}")
-async def verify_user_email(token : str, db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
+async def verify_user_email(token : Token, db: Annotated[AsyncIOMotorDatabase , Depends(get_db)]):
     return await AuthService(db).verify_user_service(token)
 
 

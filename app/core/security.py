@@ -17,7 +17,7 @@ def verify_password(password: str, hashed_pass: str) -> bool:
     return password_context.verify(password, hashed_pass)
 
 
-def create_access_token(payload : dict, expires_delta: int = None):
+def create_access_token(payload : dict, expires_delta: int = None) -> str:
     if expires_delta is not None:
         expires_delta = datetime.now(timezone.utc) + expires_delta
     else:
@@ -29,7 +29,7 @@ def create_access_token(payload : dict, expires_delta: int = None):
     return encoded_jwt
 
 
-def create_refresh_token(payload : dict, expires_delta: int = None):
+def create_refresh_token(payload : dict, expires_delta: int = None) -> str:
     if expires_delta is not None:
         expires_delta = datetime.now(timezone.utc) + expires_delta
     else:
@@ -41,7 +41,7 @@ def create_refresh_token(payload : dict, expires_delta: int = None):
     return encoded_jwt
 
 
-def create_verification_token(email: str):
+def create_verification_token(email: str) -> str:
     expiry_time = datetime.now(timezone.utc) + timedelta(minutes=1)
 
     payload = {"email":email, "exp": expiry_time}
@@ -51,7 +51,7 @@ def create_verification_token(email: str):
     return verification_token
 
 
-def decode_token(token):
+def decode_token(token : str) -> dict :
     user = jwt.decode(token, settings.SECRET_KEY_ACCESS_TOKEN, settings.TOKEN_ENCODE_ALGORITHM)
     # print(user)
     return {"username":user['username'], "Role":user['role'], "user_id": user["user_id"]}

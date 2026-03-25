@@ -15,3 +15,6 @@ class RegisterRequest(BaseModel):
             raise ValueError('Passwords do not match')
         return self
 
+
+class Token(BaseModel):
+    token : str

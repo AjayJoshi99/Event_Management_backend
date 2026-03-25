@@ -8,7 +8,7 @@ class AdminRepository:
     def __init__(self, db):
         self.db = db
 
-    async def check_event_exists(self, event_data):
+    async def check_event_exists(self, event_data : dict) -> bool:
         collection = self.db['events']
 
         events = await collection.find_one({
@@ -21,7 +21,7 @@ class AdminRepository:
         # print(events)
         return events is not None
 
-    async def add_event_repo(self, event_data, user_id):
+    async def add_event_repo(self, event_data : dict, user_id : str):
         collection = self.db['events']
 
         event_id = await collection.insert_one({
@@ -37,7 +37,7 @@ class AdminRepository:
 
         return {"Message" : f"Event is registed with event id {event_id}"}
 
-    async def get_event_by_id_repo(self, event_id, user_id):
+    async def get_event_by_id_repo(self, event_id : str, user_id : str):
         collection = self.db['events']
 
         event = await collection.find_one({
@@ -52,7 +52,7 @@ class AdminRepository:
         
         return {"Title":event['title'], "Location": event["location"]}
     
-    async def get_all_events_repo(self, user_id):
+    async def get_all_events_repo(self, user_id : str):
         collection = self.db['events']
 
         cursor = collection.find({
@@ -68,7 +68,7 @@ class AdminRepository:
             ]
         }
     
-    async def upadte_event_by_id_repo(self, event_data, event_id, user_id):
+    async def upadte_event_by_id_repo(self, event_data : dict, event_id : str, user_id : str):
         collection = self.db['events']
 
         event_id = await collection.update_one(
@@ -86,7 +86,7 @@ class AdminRepository:
 
         return {"message" : f"Event with id {event_id} is updated"}
     
-    async def delete_event_by_id_repo(self, event_id, user_id):
+    async def delete_event_by_id_repo(self, event_id : str, user_id : str):
         collection = self.db['events']
 
         result = await collection.delete_one(
