@@ -1,5 +1,8 @@
 from bson import ObjectId
 from datetime import datetime
+from bson import ObjectId
+import json
+from fastapi import HTTPException
 
 class AdminRepository:
     def __init__(self, db):
@@ -15,7 +18,7 @@ class AdminRepository:
                 {"$expr": { "$gt": ["$date", "$$NOW"] }}
             ]
         })
-        print(events)
+        # print(events)
         return events is not None
 
     async def add_event_repo(self, event_data, user_id):
@@ -28,9 +31,70 @@ class AdminRepository:
             "total_slots": event_data.total_slots,
             "available_slots": event_data.total_slots,
             "created_by": ObjectId(user_id),
-            "created_at": datetime.datetime.now(),
-            "updated_at": datetime.datetime.now()
+            "created_at": datetime.now(),
+            "updated_at": datetime.now()
         })
 
         return {"Message" : f"Event is registed with event id {event_id}"}
 
+    async def get_event_by_id_repo(self, event_id, user_id):
+        collection = self.db['events']
+
+        event = await collection.find_one({
+            "_id" : ObjectId(event_id)
+        })
+
+        if not event :
+            raise HTTPException(status_code=403, detail="Event not available")
+        
+        if ObjectId(user_id) != event["created_by"] : 
+            raise HTTPException(status_code=403, detail="Event is not created by current user")
+        
+        return {"Title":event['title'], "Location": event["location"]}
+    
+    async def get_all_events_repo(self, user_id):
+        collection = self.db['events']
+
+        cursor = collection.find({
+            "created_by" : ObjectId(user_id)
+        })
+
+        events = await cursor.to_list(length=None) 
+
+        return {
+            "Events": [
+                {"Title": e.get('title'), "Location": e.get('location'), "Date":e.get('date')} 
+                for e in events
+            ]
+        }
+    
+    async def upadte_event_by_id_repo(self, event_data, event_id, user_id):
+        collection = self.db['events']
+
+        event_id = await collection.update_one(
+            {"$and" : [{"_id" : ObjectId(event_id)},{"created_by":ObjectId(user_id)}]},
+            {
+                "$set": {
+                        "title": event_data.title, 
+                        "date": event_data.date, 
+                        "location": event_data.location, 
+                        "total_slots": event_data.total_slots,
+                        "updated_at": datetime.now()
+                    }
+                }
+        )
+
+        return {"message" : f"Event with id {event_id} is updated"}
+    
+    async def delete_event_by_id_repo(self, event_id, user_id):
+        collection = self.db['events']
+
+        result = await collection.delete_one(
+            {"_id": ObjectId(event_id), "created_id" : ObjectId(user_id) }
+        )
+
+        if result.deleted_count == 1:
+            return {"message" : "Event with id : {event_id} is deleted"}
+        else:
+            return {"message" : "No document matched the criteria."}
+    

@@ -12,3 +12,19 @@ class AdminServices:
             raise HTTPException(status_code=403, detail="Event with same and location avaiable")
         
         return await self.repo.add_event_repo(event_data, user_id)
+    
+    async def get_event_by_id_service(self, event_id, user_id): 
+        return await self.repo.get_event_by_id_repo(event_id, user_id)
+    
+    async def get_all_event_service(self, user_id):
+        return await self.repo.get_all_events_repo(user_id)
+    
+    async def update_event_by_id_service(self, event_data, event_id, user_id):
+        events = await self.repo.get_event_by_id_repo(event_id, user_id)
+        print(events)
+        return await self.repo.upadte_event_by_id_repo(event_data, event_id, user_id)
+
+    async def delete_event_by_id(self, event_id, user_id):
+        events = await self.repo.get_event_by_id_repo(event_id, user_id)
+        print(events)
+        return await self.repo.delete_event_by_id_repo(event_id, user_id)
