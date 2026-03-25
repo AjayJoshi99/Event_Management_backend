@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from .api.auth_api import auth_router
 from .api.admin_api import admin_route
-from app.db.connection import client
+from app.dependencies.connection import client
 
 
 @asynccontextmanager
