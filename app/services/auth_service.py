@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from app.repositories.auth_repo import AuthRepository
 from app.utils.sendmail import send_mail
 from app.core.redis_setup import redis_server
+from app.utils.redis_helper import check_email_token
 
 
 class AuthService:
@@ -27,8 +28,8 @@ class AuthService:
     
     async def verify_user_service(self, token : str):
 
-        cache = redis_server.get(token)
-        print(cache)
+        cache = check_email_token(token)
+        # print(cache)
         if not cache :
             raise HTTPException(status_code=401, detail="Token is expired")
         

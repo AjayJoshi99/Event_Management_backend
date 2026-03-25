@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends
 from typing import Annotated
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
-from app.core.dependencies import get_current_user
+from app.dependencies.dependencies import get_current_user
 from app.services.admin_services import AdminServices
-from app.db.connection import get_db
+from app.dependencies.connection import get_db
 from app.schemas.event_schemas import AddEventRequest
-from app.core.permissions import PermissionChecker
+from app.dependencies.permissions import PermissionChecker
 
 admin_route = APIRouter()
 

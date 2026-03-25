@@ -1,7 +1,7 @@
 from fastapi import Depends, HTTPException, status
 from typing import Annotated
 
-from app.core.dependencies import get_current_user
+from app.dependencies.dependencies import get_current_user
 
 class PermissionChecker:
     def __init__(self, allowed_roles: list[str]):

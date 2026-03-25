@@ -6,9 +6,9 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 
 from app.schemas.auth_schemas import RegisterRequest
 from app.services.auth_service import AuthService
-from app.core.dependencies import get_current_user
-from app.core.permissions import PermissionChecker
-from app.db.connection import get_db
+from app.dependencies.dependencies import get_current_user
+from app.dependencies.permissions import PermissionChecker
+from app.dependencies.connection import get_db
 
 auth_router = APIRouter()
 
@@ -27,6 +27,6 @@ async def login_route(user_data : Annotated[OAuth2PasswordRequestForm, Depends()
     return await AuthService(db).login_service(response, user_data) 
     
 
-@auth_router.get("/me", dependencies=[Depends(PermissionChecker(["User"]))])
+@auth_router.get("/me", dependencies=[Depends(PermissionChecker(["User", "Admin"]))])
 async def get_current_user_route(user :Annotated[dict, Depends(get_current_user)]):
     return user

@@ -3,7 +3,7 @@ import asyncio
 
 from app.core.config import settings
 from app.core.celery_setup import celery_app
-from app.core.redis_setup import redis_server
+from app.utils.redis_helper import store_email_token
 from app.core.security import create_verification_token
 
 
@@ -44,7 +44,6 @@ async def _send_email(email_to: str):
     fm = FastMail(conf)
     await fm.send_message(message)
 
-    redis_server.set(token, email_to)
-    redis_server.expire(token, 60)
+    store_email_token(token, email_to)
 
     return {"message": "Email has been sent"}
