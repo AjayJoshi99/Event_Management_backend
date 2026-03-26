@@ -7,8 +7,7 @@ celery_app = Celery(
     "celery app",
     broker=settings.CELERY_BROKER,
     backend=settings.CELERY_BACKEND,
-    include=["app.utils.sendmail"] 
 )
 
-celery_app.autodiscover_tasks(['app.utils'])
+celery_app.autodiscover_tasks(['app.utils'], related_name='sendmail')
 

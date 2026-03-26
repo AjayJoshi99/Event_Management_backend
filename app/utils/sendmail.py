@@ -1,10 +1,11 @@
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
+from celery import shared_task
 import asyncio
 
 from app.core.config import settings
-from app.core.celery_setup import celery_app
 from app.utils.redis_helper import store_email_token
 from app.core.security import create_verification_token
+from app.utils.retry_decorator import retry 
 
 
 conf = ConnectionConfig(
@@ -19,9 +20,14 @@ conf = ConnectionConfig(
 )
 
 
-@celery_app.task
+@shared_task
 def send_mail(email_to: str):
     asyncio.run(_send_email(email_to))
+
+
+@shared_task
+def send_notification_mail(email_to: str, event_data : dict):
+    asyncio.run(_send_notification_email(email_to, event_data))
 
 
 async def _send_email(email_to: str):
@@ -45,5 +51,24 @@ async def _send_email(email_to: str):
     await fm.send_message(message)
 
     store_email_token(token, email_to)
+
+    return {"message": "Email has been sent"}
+
+@retry()
+async def _send_notification_email(email_to: str, event_data : dict):
+
+    print("Sending notification mail")
+    print(event_data)
+    message = MessageSchema(
+        subject="Event booking is confirmed",
+        recipients=[email_to],
+        body=f"<h4>Event id : {event_data['event_id']}</h4>" \
+        f"<h4>Booking id : {event_data['_id']}</h4>" \
+        f"<h4>message: Confirmed</h4>",
+        subtype=MessageType.html
+    )
+
+    fm = FastMail(conf)
+    await fm.send_message(message)
 
     return {"message": "Email has been sent"}
