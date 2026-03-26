@@ -6,4 +6,4 @@ def check_email_token(token : str) -> str:
 
 def store_email_token(token : str, user_email : str) -> None :
     redis_server.set(token, user_email)
-    redis_server.expire(token, 60)
+    redis_server.expire(token, 120)

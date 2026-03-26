@@ -78,8 +78,8 @@ class AuthRepository:
         if user["verified"] == 0:
             raise HTTPException(status_code=401, detail="Email is not verified")
         
-        access_token = create_access_token({"username":user_data.username, "role":user["role"], "user_id": str(user["_id"])})
-        refresh_token = create_refresh_token({"username":user_data.username, "role":user["role"], "user_id": str(user["_id"])})
+        access_token = create_access_token({"username":user_data.username, "role":user["role"], "user_id": str(user["_id"]), "email" : user["email"]})
+        refresh_token = create_refresh_token({"username":user_data.username, "role":user["role"], "user_id": str(user["_id"]), "email" : user["email"]})
 
         response.set_cookie(
             key="refresh_token",

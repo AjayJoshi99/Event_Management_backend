@@ -1,10 +1,7 @@
 import time
-from fastapi import Request, Depends
-from typing import Annotated
-from bson import ObjectId
-from motor.motor_asyncio import AsyncIOMotorDatabase
+from fastapi import Request
+from datetime import datetime
 
-from app.dependencies.dependencies import get_current_user
 from app.dependencies.connection import get_db
 
 
@@ -25,7 +22,8 @@ async def log_requests_middleware(request: Request, call_next):
         "Endpoint" : endpoint,
         "Method" : method,
         "Status_code" : response.status_code,
-        "Response_time" : execution_time
+        "response_time_ms" : execution_time,
+        "Timestamp" : datetime.now()
     })
 
     return response

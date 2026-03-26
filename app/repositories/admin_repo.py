@@ -50,7 +50,7 @@ class AdminRepository:
         if ObjectId(user_id) != event["created_by"] : 
             raise HTTPException(status_code=403, detail="Event is not created by current user")
         
-        return {"Title":event['title'], "Location": event["location"]}
+        return {"Title":event['title'], "Location": event["location"], "Date" : event["date"]}
     
     async def get_all_events_repo(self, user_id : str):
         collection = self.db['events']
@@ -63,7 +63,7 @@ class AdminRepository:
 
         return {
             "Events": [
-                {"Title": e.get('title'), "Location": e.get('location'), "Date":e.get('date')} 
+                {"Title": e.get('title'), "Location": e.get('location'), "Date":e.get('date'), "Event id" : str(e.get("_id"))} 
                 for e in events
             ]
         }

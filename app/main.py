@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
+import pymongo
 
 from .api.auth_api import auth_router
 from .api.admin_api import admin_route
@@ -10,12 +11,19 @@ from app.middleware.route_log_middleware import log_requests_middleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    db = client['development-db']
+    collection = db['bookings']
+
+    await collection.create_index(
+        [("user_id", pymongo.ASCENDING), ("event_id", pymongo.ASCENDING)],
+        unique=True,
+    )
     yield
     client.close()
 
 
 app = FastAPI(lifespan=lifespan)
-app.middleware("http")(log_requests_middleware)
+# app.middleware("http")(log_requests_middleware)
 
 
 @app.get("/")
