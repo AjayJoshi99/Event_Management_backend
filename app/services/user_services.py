@@ -3,6 +3,8 @@ from fastapi import HTTPException
 from app.repositories.user_repo import UserRepository
 from app.utils.sendmail import send_notification_mail
 from app.dependencies.connection import client
+from app.utils.redis_helper import get_event
+from app.utils.redis_helper import delete_event_list, create_event_list, add_event, get_event_list
 
 class UserServices:
     def __init__(self, db):
@@ -21,10 +23,20 @@ class UserServices:
                 return result
 
     async def get_all_events_services(self):
-        return await self.repo.get_all_events_repo()
+        cache = get_event_list()
+        if cache :
+            return cache
+        result =  await self.repo.get_all_events_repo()
+        create_event_list(result['Current Active events'])
+        return result 
     
     async def get_event_by_id_service(self, event_id):
-        return await self.repo.get_event_by_id_repo(event_id)
+        cached_event = get_event(f"event:{event_id}")
+        if cached_event:
+            return cached_event
+        result = await self.repo.get_event_by_id_repo(event_id)
+        add_event(f'event{event_id}', result)
+        return result
 
     async def get_all_booked_event_service(self, user_id : str):
         return await self.repo.get_all_booked_events_repo(user_id)
