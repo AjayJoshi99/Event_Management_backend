@@ -16,5 +16,22 @@ class RegisterRequest(BaseModel):
         return self
 
 
+class RegisterResponse(BaseModel):
+    message : str
+
+
+class LoginResponse(BaseModel):
+    access_token : str
+    refresh_token : str
+    token_type : str
+
+
+class UserDetailResponse(BaseModel):
+    username : str
+    role : str
+    user_id : str
+    email : str
+
+
 class Token(BaseModel):
     token : str
