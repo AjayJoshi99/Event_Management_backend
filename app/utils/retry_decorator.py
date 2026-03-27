@@ -13,6 +13,7 @@ def retry(max_attempts=3, delay=1, backoff=2):
         async def wrapper(*args, **kwargs):
             print("Retry decorator working")
             current_delay = delay
+            start = time.perf_counter()
             for attempt in range(1, max_attempts + 1):
                 try:
                     result = await func(*args, **kwargs)
@@ -25,6 +26,7 @@ def retry(max_attempts=3, delay=1, backoff=2):
                         "message": "Booking confirmed",
                         "status": "sent",
                         "attempts": attempt,
+                        "response_time_ms" : start-time.perf_counter(),
                         "sent_at": datetime.now() 
                     }
                     await store_notification_log_repo(details)
@@ -37,6 +39,7 @@ def retry(max_attempts=3, delay=1, backoff=2):
                             "message": "Booking is not confirmed",
                             "status": "failed",
                             "attempts": attempt,
+                            "response_time_ms" : start-time.perf_counter(),
                             "sent_at": datetime.now() 
                         }
                         try:

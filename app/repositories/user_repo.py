@@ -96,7 +96,7 @@ class UserRepository:
         if not event :
             raise HTTPException(status_code=403, detail="Event not available")
         
-        return {"Title":event['title'], "Location": event["location"], "Date" : event["date"]}
+        return {"Title":event['title'], "Location": event["location"], "Date" : event["date"], "event_id" : str(event['_id'])}
 
     async def get_all_booked_events_repo(self, user_id : str):
         collection = self.db['bookings']

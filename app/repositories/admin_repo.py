@@ -24,7 +24,7 @@ class AdminRepository:
     async def add_event_repo(self, event_data : dict, user_id : str):
         collection = self.db['events']
 
-        event_id = await collection.insert_one({
+        event = {
             "title":  event_data.title,
             "date": event_data.date,
             "location": event_data.location,
@@ -33,9 +33,14 @@ class AdminRepository:
             "created_by": ObjectId(user_id),
             "created_at": datetime.now(),
             "updated_at": datetime.now()
-        })
+        }
 
-        return {"Message" : f"Event is registed with event id {event_id}"}
+        await collection.insert_one(event)
+
+        event['created_by'] = str(event['created_by'])
+        event['_id'] = str(event["_id"])
+
+        return event
 
     async def get_event_by_id_repo(self, event_id : str, user_id : str):
         collection = self.db['events']
@@ -70,21 +75,22 @@ class AdminRepository:
     
     async def upadte_event_by_id_repo(self, event_data : dict, event_id : str, user_id : str):
         collection = self.db['events']
-
-        event_id = await collection.update_one(
-            {"$and" : [{"_id" : ObjectId(event_id)},{"created_by":ObjectId(user_id)}]},
-            {
-                "$set": {
+        event = {
                         "title": event_data.title, 
                         "date": event_data.date, 
                         "location": event_data.location, 
                         "total_slots": event_data.total_slots,
                         "updated_at": datetime.now()
                     }
-                }
-        )
 
-        return {"message" : f"Event with id {event_id} is updated"}
+        await collection.update_one(
+            {"$and" : [{"_id" : ObjectId(event_id)},{"created_by":ObjectId(user_id)}]},
+            {
+                "$set": event
+            }
+        )
+        event['_id'] = event_id
+        return event
     
     async def delete_event_by_id_repo(self, event_id : str, user_id : str):
         collection = self.db['events']
@@ -96,5 +102,5 @@ class AdminRepository:
         if result.deleted_count == 1:
             return {"message" : "Event with id : {event_id} is deleted"}
         else:
-            return {"message" : "No document matched the criteria."}
+            return {"message" : "No document matched with event id."}
     
