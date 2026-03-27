@@ -68,7 +68,7 @@ class AdminRepository:
 
         return {
             "Events": [
-                {"Title": e.get('title'), "Location": e.get('location'), "Date":e.get('date'), "Event id" : str(e.get("_id"))} 
+                {"Title": e.get('title'), "Location": e.get('location'), "Date":e.get('date'), "Event_id" : str(e.get("_id"))} 
                 for e in events
             ]
         }
