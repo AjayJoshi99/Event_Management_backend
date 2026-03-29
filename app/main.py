@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-import pymongo
-
+import pymongo 
 from .api.auth_api import auth_router
 from .api.admin_api import admin_route
 from .api.user_api import user_router

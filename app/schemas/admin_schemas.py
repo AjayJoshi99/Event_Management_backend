@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 
@@ -20,7 +20,11 @@ class AddEventResponse(BaseModel):
     created_by : str
     created_at : datetime
     updated_at : datetime
-    _id : str
+    id : str = Field(..., alias="_id")
+
+    model_config = {
+        "populate_by_name": True
+    }
 
 
 class GetEventByIdResponse(BaseModel):
@@ -35,7 +39,11 @@ class UpdateEventRequest(BaseModel):
     location : str
     total_slots : int
     updated_at : datetime
-    _id : str
+    id : str = Field(..., alias="_id")
+
+    model_config = {
+        "populate_by_name": True
+    }
 
 
 class DeleteEventResponse(BaseModel):

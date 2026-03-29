@@ -5,12 +5,18 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from app.services.user_services import UserServices
 from app.dependencies.dependencies import get_current_user
 from app.dependencies.connection import get_db
+from app.schemas.user_schemas import CreateBookingRequest, CreateBookingResponse, UserEventsResponse, UserBookedEventsResponse
 
 user_router = APIRouter()
 
-@user_router.post("/")
-async def create_event_booking(event_id : str, user : Annotated[dict , Depends(get_current_user)], db : Annotated[AsyncIOMotorDatabase, Depends(get_db)] ):
-    return await UserServices(db).create_event_service(event_id, user)
+
+@user_router.post("/", response_model=CreateBookingResponse)
+async def create_event_booking(
+    payload: CreateBookingRequest,
+    user: Annotated[dict, Depends(get_current_user)],
+    db: Annotated[AsyncIOMotorDatabase, Depends(get_db)],
+):
+    return await UserServices(db).create_event_service(payload.event_id, user)
 
 
 @user_router.get("/")
