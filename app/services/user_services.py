@@ -12,7 +12,7 @@ class UserServices:
         self.repo = UserRepository(db)
 
     async def create_event_service(self, event_id, user : dict):
-        async with await client.start_session() as session:
+        async with client.start_session() as session:
             async with session.start_transaction():
                 check_date = await self.repo.check_event_availablity(event_id)
                 if not check_date:
