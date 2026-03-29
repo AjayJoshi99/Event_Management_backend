@@ -35,12 +35,32 @@ def create_event_list(values):
         return redis_server.rpushx(EVENT_LIST, *values)
     return 0
 
+def store_events_in_cache(events):
+    if not events: return
+    redis_server.delete(EVENT_LIST)
+
+    event_ids = []
+
+    for event in events:
+        event_id = str(event["Event_Id"])  
+        event_ids.append(event_id)
+        redis_server.delete(f"event:{event_id}")
+        redis_server.hset(
+            f"event:{event_id}",
+            mapping=prepare_for_redis(event)
+        )
+        redis_server.expire(f"event:{event_id}", 120)
+
+    redis_server.rpush(EVENT_LIST, *event_ids)
+    redis_server.expire(EVENT_LIST, 60)
+    
 
 def prepare_for_redis(data: dict):
     return {
-        k: (v.isoformat() if isinstance(v, datetime) else v) # 'v' is still an UpdateResult here!
+        k: (v.isoformat() if isinstance(v, datetime) else v) 
         for k, v in data.items()
     }
+
 
 def update_event(key: str, event_data: dict):
     redis_server.hset(key, mapping=prepare_for_redis(event_data))

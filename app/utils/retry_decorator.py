@@ -1,3 +1,4 @@
+import asyncio
 import time
 import json
 from datetime import datetime
@@ -47,7 +48,7 @@ def retry(max_attempts=3, delay=1, backoff=2):
                         except Exception as db_err:
                             print(f"Database Log Error: {db_err}")
                         raise HTTPException(status_code=403, detail="Notification failed")
-                    time.sleep(current_delay)
+                    await asyncio.sleep(current_delay)
                     current_delay *= backoff  
         return wrapper
     return decorator

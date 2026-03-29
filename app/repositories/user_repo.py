@@ -84,7 +84,7 @@ class UserRepository:
                 }
             )
 
-        return {"Current Active events" : events}
+        return {"Current_Active_events" : events}
 
     async def get_event_by_id_repo(self, event_id : str):
         collection = self.db['events']
