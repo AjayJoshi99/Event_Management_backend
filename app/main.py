@@ -22,15 +22,27 @@ async def lifespan(app: FastAPI):
     client.close()
 
 
-app = FastAPI(lifespan=lifespan)
 # app.middleware("http")(log_requests_middleware)
-app.middleware("http")(rate_limiter_using_redis)
+# app.middleware("http")(rate_limiter_using_redis)
+
+def create_app(testing: bool = False):
+    app = FastAPI(lifespan=lifespan)
+
+    if not testing:
+        app.add_middleware(log_requests_middleware)
+        app.add_middleware(rate_limiter_using_redis)
+    
+    @app.get("/")
+    def home():
+        return {"message" : "Welcome to Event Booking & Notification System"}
+
+    app.include_router(router=auth_router, tags=["Auth routes"], prefix="/app/api/v1/auth")
+    app.include_router(router=admin_route, tags=["Admin routes"], prefix="/app/api/v1/events")
+    app.include_router(router=user_router, tags=["User routes"], prefix="/app/api/v1/bookings")
+
+    return app
+
+app = create_app()
 
 
-@app.get("/")
-def home():
-    return {"message" : "Welcome to Event Booking & Notification System"}
 
-app.include_router(router=auth_router, tags=["Auth routes"], prefix="/app/api/v1/auth")
-app.include_router(router=admin_route, tags=["Admin routes"], prefix="/app/api/v1/events")
-app.include_router(router=user_router, tags=["User routes"], prefix="/app/api/v1/bookings")

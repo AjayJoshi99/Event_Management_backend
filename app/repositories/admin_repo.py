@@ -152,7 +152,7 @@ class AdminRepository:
         collection = self.db['events']
 
         result = await collection.delete_one(
-            {"_id": ObjectId(event_id), "created_id" : ObjectId(user_id) }
+            {"_id": ObjectId(event_id), "created_by": ObjectId(user_id) }
         )
 
         if result.deleted_count == 1:

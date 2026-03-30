@@ -3,8 +3,10 @@ from fastapi.testclient import TestClient
 from unittest.mock import patch
 import pytest
 
-from app.main import app   
+from app.main import create_app   
 from app.dependencies.dependencies import get_current_user
+
+app = create_app(testing=True)
 
 client = TestClient(app)
 
