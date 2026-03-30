@@ -6,6 +6,7 @@ from .api.admin_api import admin_route
 from .api.user_api import user_router
 from app.dependencies.connection import client
 from app.middleware.route_log_middleware import log_requests_middleware
+from app.middleware.rate_limiting_redis import rate_limiter_using_redis
 
 
 @asynccontextmanager
@@ -23,6 +24,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 # app.middleware("http")(log_requests_middleware)
+app.middleware("http")(rate_limiter_using_redis)
 
 
 @app.get("/")
