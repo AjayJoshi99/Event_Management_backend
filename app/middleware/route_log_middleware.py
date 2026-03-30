@@ -6,6 +6,13 @@ from app.dependencies.connection import get_db
 
 
 async def log_requests_middleware(request: Request, call_next):
+    """
+    This middleware function logs details of each incoming HTTP request, including the endpoint, method, status code, response time, and timestamp. It captures the start time before processing the request and calculates the execution time after receiving the response. The log data is then stored in a MongoDB collection named 'request_logs' for future analysis and monitoring.
+    
+    :param request: The incoming HTTP request
+    :type request: Request
+    :param call_next: The next middleware function in the chain
+    """
     
     endpoint = request.url.path
     method = request.method

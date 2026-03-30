@@ -15,7 +15,7 @@ class AuthService:
 
     async def register_user(self, user_data : dict):
         """
-        Docstring for register_user
+        This method is used to register User
         
         :param self: Object instance
         :param user_data: User information
@@ -28,6 +28,13 @@ class AuthService:
         return await self.repo.register_user_repo(user_data)
     
     async def verify_user_service(self, token : str):
+        """
+        This method is used to verify user email, it will be called when user click on the link sent to their email
+        
+        :param self: Object instance
+        :param token: Email verification token
+        :type token: str
+        """
 
         cache = check_email_token(token)
         # print(cache)
@@ -37,10 +44,26 @@ class AuthService:
         return await self.repo.verify_user_repo(cache)
 
     async def login_service(self, response : Response, user_data : dict):
+        """
+        This method is used to login user, it will be called when user submit their login form
+        
+        :param self: Object instance
+        :param response: Response object
+        :param user_data: User login information
+        """
         
         return await self.repo.login_repo(response, user_data )
     
     def refresh_token_service(self, token : str, response : Response) -> dict:
+        """This method is used to refresh access token, it will be called when user access token is expired and they have a valid refresh token
+        :param self: Object instance
+        :param token: Refresh token
+        :type token: str
+        :param response: Response object
+        :type response: Response
+        :return: Dictionary containing new access and refresh tokens
+        :rtype: dict
+        """
         payload = decode_refresh_token(token)
         access_token = create_access_token(payload)
         refresh_token = create_refresh_token(payload)
