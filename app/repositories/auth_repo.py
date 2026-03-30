@@ -11,6 +11,15 @@ class AuthRepository:
         self.db = db
 
     async def check_user(self, user_data : dict) -> bool:
+        """
+        This method is used to check if user already exists in the database, it will be called when user try to register
+        
+        :param self: Object instance
+        :param user_data: User information
+        :type user_data: dict
+        :return: True if user already exists, False otherwise
+        :rtype: bool
+        """
         collection = self.db["user_details"]
 
         user = await collection.find_one(
@@ -32,6 +41,15 @@ class AuthRepository:
         return user != None
 
     async def register_user_repo(self, user_data : dict) -> dict:
+        """
+        This method is used to register user in the database, it will be called when user try to register
+        
+        :param self: Object instance
+        :param user_data: User information
+        :type user_data: dict
+        :return: Registration message
+        :rtype: dict
+        """
 
         collection = self.db["user_details"]
 
@@ -51,6 +69,15 @@ class AuthRepository:
         return {"message": f"User registered with id {user_id}"}
         
     async def verify_user_repo(self, email : str) -> dict:
+        """
+        This method is used to verify user email, it will be called when user click on the link sent to their email
+        
+        :param self: Object instance
+        :param email: User email
+        :type email: str
+        :return: Verification message
+        :rtype: dict
+        """
         collection = self.db["user_details"]
 
         await collection.update_one(
@@ -61,6 +88,16 @@ class AuthRepository:
         return {"message" : "Email verified successfully"}
 
     async def login_repo(self, response : Response, user_data) -> dict:
+        """
+        This method is used to login user, it will be called when user submit their login form
+        
+        :param self: Object instance
+        :param response: Response object
+        :type response: Response
+        :param user_data: User login information
+        :return: Login tokens
+        :rtype: dict
+        """
 
         collection = self.db["user_details"]
 
