@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from fastapi import HTTPException
 from datetime import datetime
 
-from app.main import app
+from app.main import create_app
 from app.dependencies.dependencies import get_current_user
 
 
@@ -11,6 +11,7 @@ admin_id = "507f1f77bcf86cd799439011"
 user_id = "507f1f77bcf86cd799439012"
 event_id = "507f1f77bcf86cd799439013"
 
+app = create_app(testing=True)
 
 def override_get_current_user_admin():
     return {"user_id": admin_id, "role": "Admin"}
