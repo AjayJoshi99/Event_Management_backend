@@ -6,6 +6,9 @@ class SuperAdminRepo():
         self.db = db
 
     async def register_admin(self, user_data : dict):
+        """ 
+        This method registers user as admin
+        """
         collection = self.db["user_details"]
 
         hashed_pass = get_hashed_password(user_data.password)
