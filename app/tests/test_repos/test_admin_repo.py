@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from datetime import datetime, timedelta
 
 from app.repositories.admin_repo import AdminRepository
-from app.tests.db_connection_for_test import db
+from app.tests.test_repos.db_connection_for_test import db
 
 
 @pytest.mark.asyncio
