@@ -43,7 +43,7 @@ class UserRepository:
         collection = self.db["events"]
 
         result = await collection.find_one_and_update(
-            {"_id": ObjectId(event_id), "total_slots": {"$gt": 0}},
+            {"_id": ObjectId(event_id), "available_slots": {"$gt": 0}},
             {"$inc": {"available_slots": -1}},
             return_document=ReturnDocument.AFTER,
             session=session 
