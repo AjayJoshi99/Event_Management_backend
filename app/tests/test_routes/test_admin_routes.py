@@ -51,6 +51,7 @@ def test_get_all_events_admin(get_all_event_service_mock):
             }
         ]
     }
+    get_all_event_service_mock.assert_called_once()  
 
 
 @patch("app.services.admin_services.AdminServices.get_all_event_service")
@@ -59,6 +60,7 @@ def test_get_all_events_user(get_all_event_service_mock):
     response = client.get("/app/api/v1/events/")
     assert response.status_code == 403
     assert response.json() == {"detail": "You do not have the required permissions"}
+    get_all_event_service_mock.assert_not_called()
 
 
 @patch("app.services.admin_services.AdminServices.add_event_service")
@@ -95,6 +97,7 @@ def test_add_event_admin(add_event_service_mock):
         "updated_at": date_str,
         "_id": event_id
     }
+    add_event_service_mock.assert_called_once()
 
 @patch("app.services.admin_services.AdminServices.add_event_service")
 def test_add_event_user(add_event_service_mock):
@@ -108,6 +111,7 @@ def test_add_event_user(add_event_service_mock):
     })
     assert response.status_code == 403
     assert response.json() == {"detail": "You do not have the required permissions"}
+    add_event_service_mock.assert_not_called()
 
 
 @patch("app.services.admin_services.AdminServices.add_event_service")
@@ -119,7 +123,8 @@ def test_add_event_invalid_data(add_event_service_mock):
         "location": "Test Location",
         "total_slots": 100
     })
-    assert response.status_code == 422   
+    assert response.status_code == 422  
+    add_event_service_mock.assert_not_called() 
 
 
 @patch("app.services.admin_services.AdminServices.add_event_service")
@@ -136,7 +141,8 @@ def test_add_event_duplicate_event(add_event_service_mock):
     })
 
     assert response.status_code == 403
-    assert response.json() == {"detail": "Event with same and location avaiable"}   
+    assert response.json() == {"detail": "Event with same and location avaiable"}
+    add_event_service_mock.assert_called_once()
 
 
 @patch("app.services.admin_services.AdminServices.get_event_by_id_service")
@@ -156,6 +162,7 @@ def test_get_event_by_id_admin(get_event_by_id_service_mock):
         "Location": "Test Location",
         "Date": date_str
     }
+    get_event_by_id_service_mock.assert_called_once()
 
 
 @patch("app.services.admin_services.AdminServices.get_event_by_id_service")
@@ -164,6 +171,7 @@ def test_get_event_by_id_user(get_event_by_id_service_mock):
     response = client.get(f"/app/api/v1/events/{event_id}")
     assert response.status_code == 403
     assert response.json() == {"detail": "You do not have the required permissions"}
+    get_event_by_id_service_mock.assert_not_called()
 
 
 @patch("app.services.admin_services.AdminServices.get_event_by_id_service")
@@ -174,6 +182,7 @@ def test_get_event_by_id_not_found(get_event_by_id_service_mock):
     response = client.get(f"/app/api/v1/events/{event_id}")
     assert response.status_code == 404
     assert response.json() == {"detail": "Event not found"}
+    get_event_by_id_service_mock.assert_called_once()
 
 
 @patch("app.services.admin_services.AdminServices.update_event_by_id_service")
@@ -204,6 +213,7 @@ def test_update_event_by_id_admin(update_event_by_id_service_mock):
         "updated_at": date_str,
         "_id": event_id
     }
+    update_event_by_id_service_mock.assert_called_once()
 
 @patch("app.services.admin_services.AdminServices.delete_event_by_id")
 def test_delete_event_by_id_admin(delete_event_by_id_service_mock):
@@ -213,12 +223,13 @@ def test_delete_event_by_id_admin(delete_event_by_id_service_mock):
     response = client.delete(f"/app/api/v1/events/{event_id}")
     assert response.status_code == 200
     assert response.json() == {"message": "Event deleted successfully"}
+    delete_event_by_id_service_mock.assert_called_once()
 
 
 @patch("app.services.admin_services.AdminServices.delete_event_by_id")
 def test_delete_event_by_id_user(delete_event_by_id_service_mock):
-    app.dependency_overrides[get_current_user] = override_get_current_user_admin
-    delete_event_by_id_service_mock.side_effect = HTTPException(status_code=403, detail="No document matched with event id")
+    app.dependency_overrides[get_current_user] = override_get_current_user_user
     response = client.delete(f"/app/api/v1/events/{event_id}")
     assert response.status_code == 403
-    assert response.json() == {"detail": "No document matched with event id"}
+    assert response.json() == {"detail": "You do not have the required permissions"}
+    delete_event_by_id_service_mock.assert_not_called()

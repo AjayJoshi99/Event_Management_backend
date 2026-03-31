@@ -3,7 +3,7 @@ from fastapi import Response, HTTPException
 from types import SimpleNamespace
 
 from app.repositories.auth_repo import AuthRepository
-from app.tests.db_connection_for_test import db
+from app.tests.test_repos.db_connection_for_test import db
 from app.core.security import get_hashed_password, verify_password
 
 
