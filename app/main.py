@@ -29,8 +29,8 @@ def create_app(testing: bool = False):
     app = FastAPI(lifespan=lifespan)
 
     if not testing:
-        app.add_middleware(log_requests_middleware)
-        app.add_middleware(rate_limiter_using_redis)
+        app.middleware("http")(rate_limiter_using_redis)
+        app.middleware("http")(log_requests_middleware)
     
     @app.get("/")
     def home():
