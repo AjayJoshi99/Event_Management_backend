@@ -1,5 +1,5 @@
-from pydantic import BaseModel, Field
-from datetime import datetime
+from pydantic import BaseModel, Field, model_validator, EmailStr
+from datetime import datetime, timezone
 
 
 class AllEvents(BaseModel):
@@ -8,8 +8,10 @@ class AllEvents(BaseModel):
     Date : datetime
     Event_id : str
 
+
 class GetAllEventResponse(BaseModel):
     Events : list[AllEvents]
+
 
 class AddEventResponse(BaseModel):
     title : str
@@ -48,3 +50,18 @@ class UpdateEventRequest(BaseModel):
 
 class DeleteEventResponse(BaseModel):
     message : str
+
+
+class AdminRegisterRequest(BaseModel):
+    user_name : str 
+    email : EmailStr
+    password : str = Field(..., min_length=8)
+    confirm_password : str = Field(..., min_length=8)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    @model_validator(mode='after')
+    def check_passwords_match(self):
+        if self.password != self.confirm_password:
+            raise ValueError('Passwords do not match')
+        return self
+    
