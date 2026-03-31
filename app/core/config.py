@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES : int 
     REFRESH_TOKEN_EXPIRE_MINUTES : int
     SECRETE_KEY_VERIFICATION_TOKEN : str
+    SUPER_ADMIN_USERNAME : str
+    SUPER_ADMIN_PASSWORD : str
 
 
 settings = Settings()

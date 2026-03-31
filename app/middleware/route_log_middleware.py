@@ -2,7 +2,7 @@ import time
 from fastapi import Request
 from datetime import datetime
 
-from app.dependencies.connection import get_db
+from app.repositories.request_logging_repo import RequestLogging
 
 
 async def log_requests_middleware(request: Request, call_next):
@@ -22,16 +22,16 @@ async def log_requests_middleware(request: Request, call_next):
     
     execution_time = time.perf_counter() - start_time
     
-    db = get_db()
-    collection = db['request_logs']
-
-    await collection.insert_one({
+    data = {
         "Endpoint" : endpoint,
         "Method" : method,
         "Status_code" : response.status_code,
         "response_time_ms" : execution_time,
         "Timestamp" : datetime.now()
-    })
+    }
+
+    obj = RequestLogging()
+    await obj.inser_log_to_db(data)
 
     return response
 
