@@ -18,7 +18,7 @@ def create_test_app():
     return app
 
 
-@patch("app.middleware.route_log_middleware.get_db")
+@patch("app.repositories.request_logging_repo.get_db")
 def test_log_requests_middleware_success(mock_get_db):
 
     mock_collection = AsyncMock()
@@ -45,7 +45,7 @@ def test_log_requests_middleware_success(mock_get_db):
 
 
 
-@patch("app.middleware.route_log_middleware.get_db")
+@patch("app.repositories.request_logging_repo.get_db")
 def test_log_requests_multiple_calls(mock_get_db):
 
     mock_collection = AsyncMock()

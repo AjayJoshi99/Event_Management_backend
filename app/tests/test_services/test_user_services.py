@@ -4,14 +4,6 @@ from fastapi import HTTPException
 
 from app.services.user_services import UserServices
 
-
-import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
-from fastapi import HTTPException
-
-from app.services.user_services import UserServices
-
-
 @pytest.mark.asyncio
 @patch("app.services.user_services.send_notification_mail")
 @patch("app.services.user_services.client")
@@ -26,10 +18,16 @@ async def test_create_event_success(mock_client, mock_mail):
     )
 
     session = MagicMock()
-    mock_client.start_session.return_value.__aenter__ = AsyncMock(return_value=session)
-    mock_client.start_session.return_value.__aexit__ = AsyncMock(return_value=None)
-    session.start_transaction.return_value.__aenter__ = AsyncMock(return_value=None)
-    session.start_transaction.return_value.__aexit__ = AsyncMock(return_value=None)
+    transaction_ctx = AsyncMock()
+    transaction_ctx.__aenter__.return_value = None
+    transaction_ctx.__aexit__.return_value = None
+
+    session.start_transaction.return_value = transaction_ctx
+
+    session_ctx = MagicMock()
+    session_ctx.__aenter__ = AsyncMock(return_value=session)
+    session_ctx.__aexit__ = AsyncMock(return_value=None)
+    mock_client.start_session = AsyncMock(return_value=session_ctx)
 
     user = {"user_id": "123", "email": "test@test.com"}
 
@@ -51,10 +49,16 @@ async def test_create_event_failure(mock_client):
     service.repo.check_event_availablity = AsyncMock(return_value=False)
 
     session = MagicMock()
-    mock_client.start_session.return_value.__aenter__ = AsyncMock(return_value=session)
-    mock_client.start_session.return_value.__aexit__ = AsyncMock(return_value=None)
-    session.start_transaction.return_value.__aenter__ = AsyncMock(return_value=None)
-    session.start_transaction.return_value.__aexit__ = AsyncMock(return_value=None)
+    transaction_ctx = AsyncMock()
+    transaction_ctx.__aenter__.return_value = None
+    transaction_ctx.__aexit__.return_value = None
+
+    session.start_transaction.return_value = transaction_ctx
+
+    session_ctx = MagicMock()
+    session_ctx.__aenter__ = AsyncMock(return_value=session)
+    session_ctx.__aexit__ = AsyncMock(return_value=None)
+    mock_client.start_session = AsyncMock(return_value=session_ctx)
 
     user = {"user_id": "123", "email": "x"}
 
