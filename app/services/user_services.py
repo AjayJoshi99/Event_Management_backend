@@ -20,7 +20,7 @@ class UserServices:
         :param user: The authenticated user information, which includes details such as the user's ID and email. This information is used to associate the booking with the user and to send a notification email after the booking is created.
         :type user: dict
         """
-        async with client.start_session() as session:
+        async with await client.start_session() as session:
             async with session.start_transaction():
                 check_date = await self.repo.check_event_availablity(event_id)
                 if not check_date:
